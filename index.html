@@ -25,6 +25,10 @@ h2{font-size:18px;margin:4px 0 12px}input,select,textarea{width:100%;padding:11p
 .act{display:flex;gap:6px;margin-top:10px}.act button{flex:1;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;padding:8px 2px;font:inherit;font-size:13px;cursor:pointer}.act button.on{border-color:var(--gr);background:#e3f4e8}.cms{margin-top:8px}.cm{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px;margin-top:6px;font-size:13px}.cm div{white-space:pre-wrap}
 .kk{display:flex;gap:10px;margin:6px 0 10px}.kk label{flex:1;display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--bd);border-radius:10px;font-weight:600;cursor:pointer}.kk input{width:auto;margin:0;accent-color:var(--gr)}
 .wa{background:#25d366!important;color:#06330f!important}.two{display:flex;gap:8px}.two .btn,.two button{flex:1;text-align:center}.qq{font-weight:600;white-space:pre-wrap;margin:8px 0}
+.hid{display:none!important}nav{padding-right:52px}
+#mb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);right:calc(max(0px,(100vw - 720px)/2) + 8px);z-index:40;width:40px;height:40px;border-radius:50%;border:0;background:rgba(13,71,161,.9);color:#fff;font-size:24px;line-height:1;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+#mp{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.25)}#mp .pn{position:absolute;background:var(--card);border:1px solid var(--bd);border-radius:14px;min-width:240px;box-shadow:0 6px 20px rgba(0,0,0,.3);overflow:hidden}
+#mp .it{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--bd);background:none;padding:13px 14px;font:inherit;color:var(--tx);cursor:pointer}
 </style></head><body>
 <header><img id="hl" class="hl" alt="మన సింగంపల్లి"><p style="margin:0;padding:7px 10px;font-size:13px">మన ఊరి వార్తలు • సేవలు • మనుషులు</p></header>
 <nav id="nav"></nav>
@@ -59,7 +63,7 @@ function pickPhoto(i){const f=i.files[0];if(!f)return;const im=new Image(),u=URL
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 me=JSON.parse(ls.get("ms_me")||"null");
-function nav(){$("#nav").innerHTML=!me?"":TABS.map(t=>`<button class="${tab==t[0]||(t[0]=="svc"&&tab=="reg")?'on':''}" onclick="go('${t[0]}')"><b>${t[1]}</b>${t[2]}</button>`).join("");const f=document.getElementById("rgl");if(f)f.style.display=(me&&(tab=="svc"||tab=="reg"))?"":"none";lgoLink()}
+function nav(){$("#nav").innerHTML=!me?"":TABS.map(t=>`<button class="${tab==t[0]||(t[0]=="svc"&&tab=="reg")?'on':''}" onclick="go('${t[0]}')"><b>${t[1]}</b>${t[2]}</button>`).join("");const f=document.getElementById("rgl");if(f)f.style.display=(me&&(tab=="svc"||tab=="reg"))?"":"none";menuBtn()}
 function go(t){if(t!=tab)lastP=null;tab=t;nav();render()}
 function igBox(){return `<div class="card"><h2>📸 ఇన్‌స్టాగ్రామ్</h2><p class="mu">మన ఊరి ఫోటోలు, వీడియోలు, తాజా వార్తల కోసం మా అధికారిక పేజీని ఫాలో అవ్వండి.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn ig" href="${IG}" target="_blank" rel="noopener">@mana_singampalli ని చూడండి</a>${waBtn()}</div></div>`}
 function render(){
@@ -69,9 +73,12 @@ function render(){
   m.innerHTML=shBanner()+igBox()+`<div class="card"><h2>✍️ మీ పోస్ట్</h2>${me?`<textarea id="pt" rows="3" placeholder="ఊరి వార్త, ప్రకటన, సహాయం కావాలి..."></textarea><label class="mu">🖼️ ఫోటో జోడించండి (ఐచ్ఛికం)</label><input type="file" accept="image/*" onchange="pickPost(this)"><img id="pp" class="pimg hid" alt=""><div class="row"><button class="btn s" onclick="aiPost()">✨ AI తో అందంగా రాయి</button><button class="btn" onclick="addPost()">పోస్ట్ చేయి</button></div>`:`<p class="mu">పోస్ట్ చేయడానికి ముందు “సేవలు” ట్యాబ్‌లోని నమోదు ద్వారా మొబైల్ నంబర్‌తో రిజిస్టర్ చేసుకోండి.</p><button class="btn" onclick="go('reg')">నమోదు</button>`}</div><div id="pl"></div>`;
   drawPosts();
  }else if(tab=="svc"){
-  const list=members.filter(x=>cat=="అన్నీ"||x.cat==cat||x.biz==cat||(cat=="@p"&&x.cat)||(cat=="@b"&&x.biz));
+  const list=members.filter(x=>(x.cat||x.biz)&&(cat=="అన్నీ"||x.cat==cat||x.biz==cat||(cat=="@p"&&x.cat)||(cat=="@b"&&x.biz)));
   m.innerHTML=svcReg()+(adm()?'<button class="btn" style="width:100%;margin-bottom:10px" onclick="openAdm()">➕ కొత్త సభ్యుడిని చేర్చు</button>':"")+`<select onchange="setCat(this.value)"><option value="అన్నీ">అన్నీ</option><option value="@p" ${cat=="@p"?"selected":""}>🧑‍🔧 అన్ని వృత్తులు</option><option value="@b" ${cat=="@b"?"selected":""}>🏪 అన్ని బిజినెస్‌లు</option><optgroup label="వృత్తులు">${PROF.filter(v=>v!="ఇతరులు").map(v=>`<option ${v==cat?"selected":""}>${esc(v)}</option>`).join("")}</optgroup><optgroup label="బిజినెస్">${BIZ.filter(v=>v!="ఇతరులు").map(v=>`<option ${v==cat?"selected":""}>${esc(v)}</option>`).join("")}</optgroup>${(()=>{const o=[...new Set(members.flatMap(x=>[x.cat,x.biz]).filter(v=>v&&!PROF.includes(v)&&!BIZ.includes(v)))];return o.length?`<optgroup label="ఇతరులు">${o.map(v=>`<option ${v==cat?"selected":""}>${esc(v)}</option>`).join("")}</optgroup>`:""})()}</select>`+
   (list.length?'<div class="grid">'+list.map(x=>'<div>'+poster(x)+admRow(x)+'</div>'||`<div class="card pc">${x.photo?`<img class="big" src="${esc(x.photo)}" alt="">`:`<div class="big">${esc((x.name||"?").trim()[0])}</div>`}<div class="in"><h3>${esc(x.name)}</h3><span class="tag">${esc(x.cat||"")}</span><p>${esc(x.desc||"")}</p><p class="mu">📞 ${esc(x.phone)}${x.t?" • నమోదు: "+new Date(x.t).toLocaleDateString("te-IN"):""}</p><a class="btn" href="tel:${esc(x.phone)}">📞 కాల్ చేయి</a></div></div>`).join("")+'</div>':`<div class="card mu">ఈ విభాగంలో ఇంకా ఎవరూ నమోదు కాలేదు. మీరు మొదటివారు కావచ్చు!</div>`);
+ }else if(tab=="mine"){
+  const L=posts.map((p,ix)=>[p,ix]).filter(([p])=>p.phone==me.phone&&p.type!="profile").sort((a,b)=>b[0].t-a[0].t);
+  m.innerHTML=`<button class="btn s" style="margin-bottom:10px" onclick="go('feed')">← వెనుకకు</button><div class="card"><h2 style="margin:0">📝 నా పోస్టులు (${L.length})</h2></div>`+(L.length?L.map(([p,ix])=>myCard(p,ix)).join(""):`<div class="card mu">మీరు ఇంకా ఏ పోస్ట్ చేయలేదు.</div>`);
  }else if(tab=="ads"){
   m.innerHTML=shBanner()+`<button class="btn" style="width:100%;margin-bottom:10px;font-size:16px" onclick="adTog()">${adOpen?"✖ మూసివేయి":"📢 ప్రకటన పోస్ట్ చెయ్యి"}</button>`+(adOpen?(me?adForm():needReg()):"")+`<div style="margin-bottom:10px">${waBtn()}</div><input id="adS" placeholder="🔍 ప్రకటనల్లో వెతకండి" value="${esc(adQ)}" oninput="adQ=this.value;drawAds()"><select onchange="adF=this.value;drawAds()"><option value="all">అన్ని కేటగిరీలు</option>${ADC.map(c=>`<option ${adF==c?"selected":""}>${esc(c)}</option>`).join("")}</select><label class="mu" style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><input type="checkbox" style="width:auto;margin:0" ${showDn?"checked":""} onchange="showDn=this.checked;drawAds()"> పూర్తయినవి కూడా చూపించు</label><div id="adl2"></div>`;
   drawAds();
@@ -156,11 +163,12 @@ function drawPosts(){const e=$("#pl");if(!e)return;if(document.activeElement&&do
 async function reg(){
  const n=$("#rn").value.trim(),p=$("#rp").value.trim(),d=$("#rd").value.trim(),kp=$("#kp").checked,kb=$("#kb").checked;let c=kp?$("#rc").value:"",bz=kb?$("#rbz").value:"";
  if(!n||!/^[6-9]\d{9}$/.test(p)){$("#rm").textContent="సరైన పేరు, 10 అంకెల భారత మొబైల్ నంబర్ ఇవ్వండి.";return}
+ if(!photo&&me&&me.photo)photo=me.photo;
  if(!photo){$("#rm").textContent="దయచేసి మీ ఫోటోను ఎంచుకోండి.";return}
  if(!kp&&!kb){$("#rm").textContent="వృత్తి లేదా బిజినెస్ లో కనీసం ఒకటి టిక్ చేయండి.";return}
  if(c=="ఇతరులు")c=$("#rco").value.trim()||"ఇతరులు";if(bz=="ఇతరులు")bz=$("#rbo").value.trim()||"ఇతరులు";
  if((kp&&!c)||(kb&&!bz)){$("#rm").textContent="టిక్ చేసిన దానిలో మీ వృత్తి / బిజినెస్ రకాన్ని ఎంచుకోండి.";return}
- me={name:n,phone:p,cat:c,biz:bz,kinds:[kp&&"వృత్తి",kb&&"బిజినెస్"].filter(Boolean).join(", "),desc:d,photo,area:$("#rg").value.trim(),exp:$("#rx").value,avail:$("#ra").value,svcs:$("#rs").value.trim()};ls.set("ms_me",JSON.stringify(me));
+ me={...me,name:n,phone:p,cat:c,biz:bz,kinds:[kp&&"వృత్తి",kb&&"బిజినెస్"].filter(Boolean).join(", "),desc:d,photo,area:$("#rg").value.trim(),exp:$("#rx").value,avail:$("#ra").value,svcs:$("#rs").value.trim()};ls.set("ms_me",JSON.stringify(me));
  try{if(db){const t=Date.now();const sv=await db.doc("members/"+p).set({...me,t});}}catch(e){}
  go("feed")}
 async function addPost(){
@@ -176,7 +184,7 @@ async function aiPost(){
 async function ask(){
  const q=$("#q").value.trim();if(!q)return;const a=$("#ans");
  if(!sample){a.textContent="AI ప్రస్తుతం అందుబాటులో లేదు.";return}
- const adl=posts.filter(p=>p.type=="ad"&&!p.done).map(p=>`${p.cat||""} | ${p.title} | ${p.text||""} | ${p.name} ${p.phone}`).join("\n")||"(లేవు)";const dir=members.map(x=>`${x.name} | ${x.cat} | ${x.phone} | ${x.desc||""}`).join("\n")||"(ఎవరూ నమోదు కాలేదు)";
+ const adl=posts.filter(p=>p.type=="ad"&&!p.done).map(p=>`${p.cat||""} | ${p.title} | ${p.text||""} | ${p.name} ${p.phone}`).join("\n")||"(లేవు)";const dir=members.filter(x=>x.cat||x.biz).map(x=>`${x.name} | ${x.cat} | ${x.phone} | ${x.desc||""}`).join("\n")||"(ఎవరూ నమోదు కాలేదు)";
  a.textContent="ఆలోచిస్తున్నాను…";
  try{const r=await sample("మీరు 'మన సింగంపల్లి' గ్రామ సహాయకుడు. కింది నమోదిత జాబితా ఆధారంగా మాత్రమే తెలుగులో సమాధానం ఇవ్వండి; సరిపోయేవారి పేరు, ఫోన్ నంబర్ చెప్పండి. లేకపోతే లేదని చెప్పండి.\nజాబితా:\n"+dir+"\nప్రకటనలు (అద్దె/అమ్మకం/కొనుగోలు/ఇతర):\n"+adl+"\nప్రశ్న: "+q,{cache:false,onText:x=>{a.textContent=x.text}});a.textContent=r.text}catch(e){a.textContent="క్షమించండి, సమాధానం రాలేదు."}}
 /* ===== ప్రకటనలు & ప్రశ్నలు ===== */
@@ -228,15 +236,60 @@ function qCard(p,ix){const id=pid(p),C=cmts.filter(c=>c.pid==id).sort((a,b)=>a.t
 function drawQA(){const e=$("#ql");if(!e)return;const a=document.activeElement;if(a&&a.classList&&a.classList.contains("qi"))return;const q=qQ.trim().toLowerCase();
  const L=posts.map((p,ix)=>[p,ix]).filter(([p])=>p.type=="q"&&inCat(QCAT,qF,p.qc)&&(!q||[p.title,p.text,p.qc].join(" ").toLowerCase().includes(q)||cmts.some(c=>c.pid==pid(p)&&(c.text||"").toLowerCase().includes(q)))).sort((a,b)=>b[0].t-a[0].t);
  e.innerHTML=L.length?L.map(([p,ix])=>qCard(p,ix)).join(""):`<div class="card mu">ఇంకా ప్రశ్నలు లేవు. మీరే మొదట అడగండి!</div>`}
-/* ===== ప్రవేశం (రిజిస్టర్ / లాగిన్) ===== */
+/* ===== ఖాతా: రిజిస్టర్ / లాగిన్ (4 అంకెల పాస్‌వర్డ్) ===== */
 const isSvc=()=>!!(me&&(me.cat||me.biz));
-const loginCard=()=>`<div class="card"><h2>👋 స్వాగతం! మన సింగంపల్లి</h2><p class="mu">మీ పోస్టులు, ప్రకటనలు, ప్రశ్నలు, సమాధానాలు మీ పేరుతో కనిపిస్తాయి. మీ పేరు, మొబైల్ నంబర్‌తో రిజిస్టర్ / లాగిన్ అవ్వండి.</p><input id="ln" placeholder="మీ పేరు"><input id="lp" type="tel" inputmode="numeric" maxlength="10" placeholder="10 అంకెల మొబైల్ నంబర్"><button class="btn" style="width:100%" onclick="login()">🔐 ప్రవేశించు</button><p id="lm" class="mu"></p><p class="mu">ఇంతకు ముందు నమోదైన నంబర్ ఇస్తే మీ పాత వివరాలు తిరిగి వస్తాయి.</p></div>`;
-function login(){const n=$("#ln").value.trim(),p=$("#lp").value.trim(),m=$("#lm");
+let gmode="login",gPhoto="";
+async function hpin(ph,pin){const t="ms1:"+ph+":"+pin;try{if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}}catch(e){}let h=5381;for(const c of t)h=((h<<5)+h+c.charCodeAt(0))|0;return "x"+(h>>>0).toString(16)}
+function sqPick(i,cb){const f=i.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=160;const s=Math.min(im.width,im.height);c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);cb(c.toDataURL("image/jpeg",.75));URL.revokeObjectURL(u)};im.src=u}
+const loginCard=()=>`<div class="card"><h2>👋 స్వాగతం! మన సింగంపల్లి</h2><div class="two" style="margin-bottom:10px"><button class="btn ${gmode=="login"?"":"s"}" onclick="gMode('login')">🔐 లాగిన్</button><button class="btn ${gmode=="reg"?"":"s"}" onclick="gMode('reg')">📝 రిజిస్టర్</button></div>${gmode=="login"?`<p class="mu">మీ మొబైల్ నంబర్, 4 అంకెల పాస్‌వర్డ్ ఇవ్వండి.</p><input id="lp" type="tel" inputmode="numeric" maxlength="10" placeholder="10 అంకెల మొబైల్ నంబర్"><input id="lw" type="password" inputmode="numeric" maxlength="4" placeholder="4 అంకెల పాస్‌వర్డ్"><button class="btn" style="width:100%" onclick="login()">🔐 లాగిన్</button>`:`<p class="mu">మీ పోస్టులు, ప్రకటనలు, ప్రశ్నలు, సమాధానాలు మీ పేరుతో కనిపిస్తాయి.</p><input id="gn" placeholder="మీ పేరు"><input id="gp" type="tel" inputmode="numeric" maxlength="10" placeholder="10 అంకెల మొబైల్ నంబర్"><input id="gw" type="password" inputmode="numeric" maxlength="4" placeholder="4 అంకెల పాస్‌వర్డ్ సెట్ చేయండి"><input id="gw2" type="password" inputmode="numeric" maxlength="4" placeholder="పాస్‌వర్డ్ మళ్ళీ రాయండి"><label class="mu">📷 మీ ఫోటో (ఐచ్ఛికం)</label><input type="file" accept="image/*" onchange="sqPick(this,x=>{gPhoto=x;const v=document.getElementById('gpv');v.src=x;v.style.display='block'})"><img id="gpv" class="pv" style="display:none;margin:6px auto" alt=""><button class="btn" style="width:100%" onclick="regAcc()">📝 రిజిస్టర్ అవ్వండి</button>`}<p id="lm" class="mu"></p></div>`;
+function gMode(m){gmode=m;gPhoto="";render()}
+async function login(){const p=$("#lp").value.trim(),w=$("#lw").value.trim(),m=$("#lm");
+ if(!/^[6-9]\d{9}$/.test(p)){m.textContent="⚠️ సరైన 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి.";return}if(!/^\d{4}$/.test(w)){m.textContent="⚠️ పాస్‌వర్డ్ 4 అంకెలు ఉండాలి.";return}
+ m.textContent="⏳ చూస్తున్నాం…";try{await poll()}catch(e){}
+ const old=members.find(x=>x.phone==p);if(!old){m.textContent="⚠️ ఈ నంబర్ నమోదు కాలేదు. పైన ‘రిజిస్టర్’ లో నమోదు చేసుకోండి.";return}
+ const h=await hpin(p,w);
+ if(old.ph){if(old.ph!=h){m.textContent="⚠️ పాస్‌వర్డ్ తప్పు.";return}me={...old}}
+ else{const nu={...old,ph:h};try{if(db)await db.doc("members/"+p).set(nu)}catch(e){m.textContent="⚠️ సేవ్ కాలేదు, మళ్లీ ప్రయత్నించండి.";return}me=nu}
+ ls.set("ms_me",JSON.stringify(me));nav();render()}
+async function regAcc(){const n=$("#gn").value.trim(),p=$("#gp").value.trim(),w=$("#gw").value.trim(),w2=$("#gw2").value.trim(),m=$("#lm");
  if(!n){m.textContent="⚠️ మీ పేరు రాయండి.";return}if(!/^[6-9]\d{9}$/.test(p)){m.textContent="⚠️ సరైన 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి.";return}
- const old=members.find(x=>x.phone==p);me=old?{...old}:{name:n,phone:p};ls.set("ms_me",JSON.stringify(me));nav();render()}
-function lgo(){if(owner){ls.set("ms_adm","");owner=false;admLink()}me=null;lastP=null;ls.set("ms_me","");nav();render()}
+ if(!/^\d{4}$/.test(w)){m.textContent="⚠️ పాస్‌వర్డ్ 4 అంకెలు ఉండాలి.";return}if(w!=w2){m.textContent="⚠️ రెండు పాస్‌వర్డ్‌లు సరిపోలలేదు.";return}
+ m.textContent="⏳ నమోదు చేస్తున్నాం…";try{await poll()}catch(e){}
+ if(members.some(x=>x.phone==p)){m.textContent="⚠️ ఈ నంబర్ ఇప్పటికే నమోదైంది. ‘లాగిన్’ చేయండి.";return}
+ const o={name:n,phone:p,ph:await hpin(p,w),photo:gPhoto,t:Date.now()};
+ try{if(db)await db.doc("members/"+p).set(o)}catch(e){m.textContent="⚠️ నమోదు కాలేదు, మళ్లీ ప్రయత్నించండి.";return}
+ if(!members.some(x=>x.phone==p))members.push(o);me={...o};gPhoto="";ls.set("ms_me",JSON.stringify(me));nav();render()}
+function lgo(){if(owner){ls.set("ms_adm","");owner=false;admLink()}me=null;lastP=null;gmode="login";ls.set("ms_me","");closeMenu();nav();render()}
 function admMe(){const u=(ls.get("ms_adm")||"").split(":")[0],o=members.find(x=>x.phone==u);me=o?{...o,adm:true}:{name:"అడ్మిన్",phone:u,adm:true}}
-function lgoLink(){let e=document.getElementById("lgo");if(!e){e=document.createElement("p");e.id="lgo";e.style.cssText="text-align:center;font-size:13px;padding:8px 0 0;margin:0;cursor:pointer;color:var(--mu)";e.onclick=lgo;document.body.appendChild(e)}e.style.display=me?"":"none";e.textContent=me?"👤 "+me.name+" — 🚪 లాగ్అవుట్":""}
+function menuBtn(){let b=document.getElementById("mb");if(!b){b=document.createElement("button");b.id="mb";b.textContent="⋮";b.setAttribute("aria-label","మెనూ");b.onclick=menuOpen;document.body.appendChild(b)}b.style.display=me?"":"none";if(!me)closeMenu()}
+function closeMenu(){const o=document.getElementById("mp");if(o)o.remove()}
+function menuOpen(){if(document.getElementById("mp")){closeMenu();return}if(!me)return;const o=document.createElement("div");o.id="mp";o.onclick=e=>{if(e.target===o)closeMenu()};
+ o.innerHTML=`<div class="pn" style="top:calc(env(safe-area-inset-top,0px) + 52px);right:calc(max(0px,(100vw - 720px)/2) + 8px)"><div class="row" style="justify-content:flex-start;padding:12px 14px;border-bottom:1px solid var(--bd)">${av(me)}<div><b>${esc(me.name)}</b><div class="mu">📞 ${esc(me.phone)}</div></div></div><button class="it" onclick="openProf()">👤 ప్రొఫైల్</button><button class="it" onclick="myPosts()">📝 నా పోస్టులు</button>${me.adm?"":`<button class="it" onclick="openPw()">🔑 పాస్‌వర్డ్ మార్చు</button>`}<button class="it" style="border:0;color:#c62828" onclick="lgo()">🚪 లాగ్అవుట్</button></div>`;document.body.appendChild(o)}
+function myPosts(){closeMenu();go("mine")}
+function myCard(p,ix){const T=p.type=="ad"?["📢 ప్రకటన","#e65100"]:p.type=="q"?["❓ ప్రశ్న","#6a1b9a"]:["📰 పోస్ట్","#1565c0"];
+ return `<div class="card"><div class="row"><span class="tag" style="background:${T[1]};color:#fff">${T[0]}</span><span class="mu">${dt(p.t)}</span></div>${p.title?`<h3 style="margin:8px 0 4px;font-size:16px">${esc(p.title)}</h3>`:""}${p.text?`<p style="white-space:pre-wrap;margin:6px 0">${esc(p.text)}</p>`:""}${p.img?`<img class="pimg" src="${esc(p.img)}" alt="">`:""}${p.done?`<p><b>✅ పూర్తయింది</b></p>`:""}<div class="two" style="margin-top:8px">${p.type=="ad"&&!p.done?`<button class="btn s" onclick="markAd(${ix},this)">✅ పూర్తయింది</button>`:""}<button class="btn s" onclick="delMine(${ix},this)">🗑️ తొలగించు</button></div></div>`}
+function delMine(ix,b){const p=posts[ix];if(!p)return;twoStep(b,"🗑️ తొలగించు",async()=>{try{if(db)await db.doc("posts/"+pid(p)).delete();posts=posts.filter(x=>x!==p);render()}catch(e){b.textContent="❌ తొలగించలేకపోయాం"}})}
+/* ప్రొఫైల్ */
+let pfPhoto="";
+function ovl(id){closeMenu();let o=document.getElementById(id);if(!o){o=document.createElement("div");o.id=id;o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:70;overflow:auto;padding:16px";document.body.appendChild(o)}o.style.display="block";return o}
+function closeProf(){const o=document.getElementById("pm");if(o)o.remove()}
+function openProf(){const o=ovl("pm");pfPhoto=me.photo||"";
+ o.innerHTML=`<div class="card" style="max-width:480px;margin:auto"><h2>👤 ప్రొఫైల్</h2><div style="text-align:center"><div id="pfa" class="av" style="width:96px;height:96px;font-size:40px;margin:6px auto;display:${pfPhoto?"none":"flex"}">${esc((me.name||"?").trim()[0])}</div><img id="pfv" class="pv" style="margin:6px auto;display:${pfPhoto?"block":"none"}" src="${esc(pfPhoto)}" alt=""></div><label class="mu">పేరు</label><input id="pfn" value="${esc(me.name)}"><label class="mu">మొబైల్ నంబర్</label><input value="${esc(me.phone)}" readonly><label class="mu">📷 ఫోటో మార్చండి</label><input type="file" accept="image/*" onchange="sqPick(this,x=>{pfPhoto=x;const v=document.getElementById('pfv');v.src=x;v.style.display='block';document.getElementById('pfa').style.display='none'})"><p class="mu">${isSvc()?"✅ సేవల జాబితాలో నమోదై ఉన్నారు: "+esc([me.cat,me.biz].filter(Boolean).join(" • ")):"మీరు సేవల జాబితాలో నమోదు కాలేదు."} <a href="#" onclick="closeProf();go('reg');return false" style="color:var(--pr)">${isSvc()?"వివరాలు":"సేవలకు నమోదు"}</a></p><div class="row"><button class="btn s" onclick="closeProf()">మూసివేయి</button><button class="btn" onclick="saveProf()">సేవ్</button></div><p id="pfm" class="mu"></p></div>`}
+async function saveProf(){const n=$("#pfn").value.trim(),m=$("#pfm");if(!n){m.textContent="⚠️ పేరు రాయండి.";return}
+ if(me.adm){me.name=n;if(pfPhoto)me.photo=pfPhoto;closeProf();nav();return}
+ const old=members.find(x=>x.phone==me.phone)||{},nu={...old,...me,name:n,photo:pfPhoto};delete nu.adm;
+ try{if(db)await db.doc("members/"+me.phone).set(nu)}catch(e){m.textContent="⚠️ సేవ్ కాలేదు, మళ్లీ ప్రయత్నించండి.";return}
+ me=nu;ls.set("ms_me",JSON.stringify(me));closeProf();nav();render()}
+function closePw(){const o=document.getElementById("pw");if(o)o.remove()}
+function openPw(){const o=ovl("pw");o.innerHTML=`<div class="card" style="max-width:480px;margin:auto"><h2>🔑 పాస్‌వర్డ్ మార్చు</h2><input id="pwo" type="password" inputmode="numeric" maxlength="4" placeholder="ప్రస్తుత పాస్‌వర్డ్"><input id="pwn" type="password" inputmode="numeric" maxlength="4" placeholder="కొత్త 4 అంకెల పాస్‌వర్డ్"><input id="pwc" type="password" inputmode="numeric" maxlength="4" placeholder="కొత్త పాస్‌వర్డ్ మళ్ళీ రాయండి"><div class="row"><button class="btn s" onclick="closePw()">రద్దు</button><button class="btn" onclick="savePw()">మార్చు</button></div><p id="pwm" class="mu"></p></div>`}
+async function savePw(){const o=$("#pwo").value.trim(),n=$("#pwn").value.trim(),n2=$("#pwc").value.trim(),m=$("#pwm");
+ if(!/^\d{4}$/.test(n)){m.textContent="⚠️ కొత్త పాస్‌వర్డ్ 4 అంకెలు ఉండాలి.";return}if(n!=n2){m.textContent="⚠️ కొత్త పాస్‌వర్డ్‌లు సరిపోలలేదు.";return}
+ const rec=members.find(x=>x.phone==me.phone)||me,cur=rec.ph||me.ph;
+ if(cur&&cur!=await hpin(me.phone,o)){m.textContent="⚠️ ప్రస్తుత పాస్‌వర్డ్ తప్పు.";return}
+ const nu={...rec,...me,ph:await hpin(me.phone,n)};delete nu.adm;
+ try{if(db)await db.doc("members/"+me.phone).set(nu)}catch(e){m.textContent="⚠️ మార్చలేకపోయాం, మళ్లీ ప్రయత్నించండి.";return}
+ me=nu;ls.set("ms_me",JSON.stringify(me));closePw();alert("✅ పాస్‌వర్డ్ మార్చబడింది.")}
+
 nav();render();
 /* ===== GitHub Pages: Google Apps Script backend ===== */
 const API="https://script.google.com/macros/s/AKfycbzK4vKnuBdXcsgFX_AAJdJTfEfhimhMJS6A0GnKKuh7VWAHcbFbpThH5mc_ncQjLOlZjw/exec";
@@ -250,7 +303,7 @@ function admLink(){let e=document.getElementById("adl");if(!e){e=document.create
 regFooter();nav();admLink();if(location.hash=="#reg")go("reg");else if(["ads","qa","svc","ai"].includes(location.hash.slice(1)))go(location.hash.slice(1));if(location.hash=="#admin"){history.replaceState(null,"",location.pathname);if(!owner)adminLogin()}
 dl={async save({filename,data}){const b=data instanceof Blob?data:new Blob([data]);const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}};
 let sig="";
-async function poll(){try{const r=await(await fetch(API+"?a=list")).json();if(!r.ok)return;const s=JSON.stringify(r);if(s==sig)return;sig=s;members=r.members||[];posts=r.posts||[];likes=r.likes||[];cmts=r.comments||[];if(tab=="svc")render();else if(tab=="feed")drawPosts();else if(tab=="ads")drawAds();else if(tab=="qa")drawQA()}catch(e){}}
+async function poll(){try{const r=await(await fetch(API+"?a=list")).json();if(!r.ok)return;const s=JSON.stringify(r);if(s==sig)return;sig=s;members=r.members||[];posts=r.posts||[];likes=r.likes||[];cmts=r.comments||[];if(tab=="svc")render();else if(tab=="feed")drawPosts();else if(tab=="ads")drawAds();else if(tab=="qa")drawQA();else if(tab=="mine")render()}catch(e){}}
 async function api(o){const r=await(await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...o,key:ls.get("ms_adm")||""})})).json();if(!r.ok)throw new Error(r.e||"error");poll();return r}
 if(!API.includes("PASTE")){
  db={doc(path){const k=path.indexOf("/"),c=path.slice(0,k),id=path.slice(k+1);return{async set(d){return (await api({a:"set",c,id,d})).d},async delete(){await api({a:"del",c,id})}}}};

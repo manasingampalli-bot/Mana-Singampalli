@@ -234,17 +234,18 @@ const loginCard=()=>`<div class="card"><h2>👋 స్వాగతం! మన �
 function login(){const n=$("#ln").value.trim(),p=$("#lp").value.trim(),m=$("#lm");
  if(!n){m.textContent="⚠️ మీ పేరు రాయండి.";return}if(!/^[6-9]\d{9}$/.test(p)){m.textContent="⚠️ సరైన 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి.";return}
  const old=members.find(x=>x.phone==p);me=old?{...old}:{name:n,phone:p};ls.set("ms_me",JSON.stringify(me));nav();render()}
-function lgo(){me=null;lastP=null;ls.set("ms_me","");nav();render()}
+function lgo(){if(owner){ls.set("ms_adm","");owner=false;admLink()}me=null;lastP=null;ls.set("ms_me","");nav();render()}
+function admMe(){const u=(ls.get("ms_adm")||"").split(":")[0],o=members.find(x=>x.phone==u);me=o?{...o,adm:true}:{name:"అడ్మిన్",phone:u,adm:true}}
 function lgoLink(){let e=document.getElementById("lgo");if(!e){e=document.createElement("p");e.id="lgo";e.style.cssText="text-align:center;font-size:13px;padding:8px 0 0;margin:0;cursor:pointer;color:var(--mu)";e.onclick=lgo;document.body.appendChild(e)}e.style.display=me?"":"none";e.textContent=me?"👤 "+me.name+" — 🚪 లాగ్అవుట్":""}
 nav();render();
 /* ===== GitHub Pages: Google Apps Script backend ===== */
 const API="https://script.google.com/macros/s/AKfycbzK4vKnuBdXcsgFX_AAJdJTfEfhimhMJS6A0GnKKuh7VWAHcbFbpThH5mc_ncQjLOlZjw/exec";
-owner=!!ls.get("ms_adm");
+owner=!!ls.get("ms_adm");if(owner&&!me){admMe();nav();render()}
 async function adminLogin(){
- if(owner){ls.set("ms_adm","");owner=false;render();admLink();return}
+ if(owner){ls.set("ms_adm","");owner=false;if(me&&me.adm)me=null;nav();render();admLink();return}
  const u=prompt("అడ్మిన్ యూజర్ నేమ్ (మొబైల్ నంబర్):");if(!u)return;const p=prompt("పాస్‌వర్డ్:");if(!p)return;
  ls.set("ms_adm",u.trim()+":"+p);
- try{await api({a:"login",c:"members",id:"x"});owner=true;render();admLink()}catch(e){ls.set("ms_adm","");alert("యూజర్ నేమ్ లేదా పాస్‌వర్డ్ తప్పు.")}}
+ try{await api({a:"login",c:"members",id:"x"});owner=true;if(!me)admMe();nav();render();admLink()}catch(e){ls.set("ms_adm","");alert("యూజర్ నేమ్ లేదా పాస్‌వర్డ్ తప్పు.")}}
 function admLink(){let e=document.getElementById("adl");if(!e){e=document.createElement("p");e.id="adl";e.style.cssText="text-align:center;font-size:12px;padding:12px 0 24px;opacity:.7;cursor:pointer";e.onclick=adminLogin;document.body.appendChild(e)}e.textContent=owner?"🔓 అడ్మిన్ లాగ్అవుట్":"🔐 అడ్మిన్ లాగిన్"}
 regFooter();nav();admLink();if(location.hash=="#reg")go("reg");else if(["ads","qa","svc","ai"].includes(location.hash.slice(1)))go(location.hash.slice(1));if(location.hash=="#admin"){history.replaceState(null,"",location.pathname);if(!owner)adminLogin()}
 dl={async save({filename,data}){const b=data instanceof Blob?data:new Blob([data]);const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}};
